@@ -1,0 +1,222 @@
+import React, { useState } from 'react';
+import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, Tooltip } from 'recharts';
+
+const CandidatosEvaluacion = () => {
+  const [hoveredCandidate, setHoveredCandidate] = useState(null);
+
+  const candidatos = [
+    { nombre: 'Abelardo de la Espriella', puntaje: 100, color: '#DC2626', perfil: '⭐ Empresario Consolidado', posicion: 0, datos: { 'Empresas': 100, 'Productos': 100, 'Patrimonio': 100, 'Act.Fin': 100, 'Capital': 100 } },
+    { nombre: 'María Fernanda Cabal', puntaje: 53, color: '#059669', perfil: '🟢 Empresaria', posicion: 27.7, datos: { 'Empresas': 60, 'Productos': 40, 'Patrimonio': 60, 'Act.Fin': 60, 'Capital': 60 } },
+    { nombre: 'Roy Barreras', puntaje: 40, color: '#D97706', perfil: '🟡 Emprendedor', posicion: 55.4, datos: { 'Empresas': 60, 'Productos': 20, 'Patrimonio': 60, 'Act.Fin': 40, 'Capital': 20 } },
+    { nombre: 'Daniel Quintero', puntaje: 24, color: '#7C3AED', perfil: '🟠 Exp. Mínima', posicion: 83.1, datos: { 'Empresas': 40, 'Productos': 0, 'Patrimonio': 40, 'Act.Fin': 40, 'Capital': 20 } },
+    { nombre: 'Miguel Uribe Londoño', puntaje: 19, color: '#BE185D', perfil: '🔴 Exp. Mínima', posicion: 110.8, datos: { 'Empresas': 20, 'Productos': 0, 'Patrimonio': 100, 'Act.Fin': 20, 'Capital': 0 } },
+    { nombre: 'Mauricio Cárdenas', puntaje: 12, color: '#0891B2', perfil: '🔴 Exp. Mínima', posicion: 138.5, datos: { 'Empresas': 0, 'Productos': 0, 'Patrimonio': 60, 'Act.Fin': 40, 'Capital': 20 } },
+    { nombre: 'Sergio Fajardo', puntaje: 8, color: '#4F46E5', perfil: '🔴 Sin Exp.', posicion: 166.2, datos: { 'Empresas': 0, 'Productos': 0, 'Patrimonio': 60, 'Act.Fin': 20, 'Capital': 0 } },
+    { nombre: 'Juan Carlos Pinzón', puntaje: 6, color: '#0D9488', perfil: '🔴 Sin Exp.', posicion: 193.8, datos: { 'Empresas': 0, 'Productos': 0, 'Patrimonio': 20, 'Act.Fin': 40, 'Capital': 0 } },
+    { nombre: 'Iván Cepeda', puntaje: 6, color: '#65A30D', perfil: '🔴 Sin Exp.', posicion: 221.5, datos: { 'Empresas': 0, 'Productos': 0, 'Patrimonio': 40, 'Act.Fin': 20, 'Capital': 0 } },
+    { nombre: 'Vicky Dávila', puntaje: 4, color: '#DB2777', perfil: '🔴 Sin Exp.', posicion: 249.2, datos: { 'Empresas': 0, 'Productos': 0, 'Patrimonio': 20, 'Act.Fin': 20, 'Capital': 0 } },
+    { nombre: 'Claudia López', puntaje: 4, color: '#2563EB', perfil: '🔴 Sin Exp.', posicion: 276.9, datos: { 'Empresas': 0, 'Productos': 0, 'Patrimonio': 20, 'Act.Fin': 20, 'Capital': 0 } },
+    { nombre: 'David Luna', puntaje: 4, color: '#7C2D12', perfil: '🔴 Sin Exp.', posicion: 304.6, datos: { 'Empresas': 0, 'Productos': 0, 'Patrimonio': 20, 'Act.Fin': 20, 'Capital': 0 } },
+    { nombre: 'Carolina Corcho', puntaje: 4, color: '#1E293B', perfil: '🔴 Sin Exp.', posicion: 332.3, datos: { 'Empresas': 0, 'Productos': 0, 'Patrimonio': 20, 'Act.Fin': 20, 'Capital': 0 } }
+  ];
+
+  const categorias = ['Empresas', 'Productos', 'Patrimonio', 'Act.Fin', 'Capital'];
+
+  const prepararDatos = () => {
+    return categorias.map(categoria => {
+      const dataPoint = { categoria };
+      candidatos.forEach(c => {
+        dataPoint[c.nombre] = c.datos[categoria];
+      });
+      return dataPoint;
+    });
+  };
+
+  const calcularPosicion = (angulo, radio) => {
+    const rad = (angulo - 90) * (Math.PI / 180);
+    return {
+      x: 50 + radio * Math.cos(rad),
+      y: 50 + radio * Math.sin(rad)
+    };
+  };
+
+  return (
+    <div className="w-full min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 p-4 md:p-8">
+      <div className="max-w-6xl mx-auto">
+        
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-3xl md:text-5xl font-bold text-white mb-4">
+            Descubra a su candidato por la experiencia,<br/>
+            <span className="text-blue-400">fortalezas y conocimiento</span>
+          </h1>
+          <p className="text-sm md:text-base text-gray-300 mb-6 max-w-4xl mx-auto leading-relaxed">
+            Busca identificar al candidato que, por su <span className="text-blue-300 font-semibold">trayectoria (experiencia)</span>, sus <span className="text-purple-300 font-semibold">capacidades demostradas (fortalezas)</span> y su <span className="text-green-300 font-semibold">entendimiento del sector (conocimiento)</span>, tiene el mayor potencial para impulsar la creación de empleo, nuevas empresas, la innovación y la generación de capital.
+          </p>
+          
+          <div className="border-t border-white/20 pt-6 mt-6">
+            <h2 className="text-xl md:text-2xl text-blue-300 font-semibold mb-3">
+              ¿Quién es quién: Habilidades y fortalezas de los candidatos a la Presidencia
+            </h2>
+            <p className="text-xs md:text-sm text-gray-400 max-w-3xl mx-auto leading-relaxed">
+              Identificación objetiva de las competencias y atributos relevantes a nivel empresarial de cada uno de los 13 aspirantes presidenciales. Se evalúa quién destaca en habilidades relacionadas con el fomento del entorno de negocios.
+            </p>
+          </div>
+        </div>
+
+        {/* Metodología */}
+        <div className="bg-white/10 backdrop-blur-md rounded-xl p-4 mb-6 border border-white/20">
+          <p className="text-center text-white text-sm md:text-base font-medium">
+            📊 Evaluación: <span className="text-blue-300">Creación de empleo y empresas (35%)</span> + <span className="text-purple-300">Creación de nuevos negocios e innovación (35%)</span> + <span className="text-green-300">Riqueza por generación de capital (30%)</span>
+          </p>
+        </div>
+
+        {/* Gráfico Principal con Candidatos Alrededor */}
+        <div className="bg-white/10 backdrop-blur-md rounded-3xl p-8 border border-white/20 relative">
+
+          <div className="relative">
+            {/* Gráfico Central */}
+            <div className="w-full" style={{ height: '600px' }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <RadarChart data={prepararDatos()}>
+                  <PolarGrid stroke="#ffffff40" strokeWidth={1} />
+                  <PolarAngleAxis 
+                    dataKey="categoria" 
+                    tick={{ fill: '#ffffff', fontSize: 11, fontWeight: 'bold' }}
+                  />
+                  <PolarRadiusAxis angle={90} domain={[0, 100]} tick={false} />
+                  <Tooltip 
+                    contentStyle={{ 
+                      backgroundColor: 'rgba(0,0,0,0.9)', 
+                      border: '2px solid #60a5fa',
+                      borderRadius: '12px',
+                      color: 'white'
+                    }}
+                  />
+                  {candidatos.map(c => (
+                    <Radar
+                      key={c.nombre}
+                      name={c.nombre}
+                      dataKey={c.nombre}
+                      stroke={c.color}
+                      fill={c.color}
+                      fillOpacity={hoveredCandidate === c.nombre ? 0.6 : 0.15}
+                      strokeWidth={hoveredCandidate === c.nombre ? 3 : 1.5}
+                    />
+                  ))}
+                </RadarChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Candidatos alrededor del círculo */}
+            <div className="absolute inset-0 pointer-events-none">
+              {candidatos.map((candidato, index) => {
+                const pos = calcularPosicion(candidato.posicion, 42);
+                return (
+                  <div
+                    key={candidato.nombre}
+                    className="absolute pointer-events-auto cursor-pointer transition-all duration-300"
+                    style={{
+                      left: `${pos.x}%`,
+                      top: `${pos.y}%`,
+                      transform: 'translate(-50%, -50%)',
+                      zIndex: hoveredCandidate === candidato.nombre ? 50 : 10
+                    }}
+                    onMouseEnter={() => setHoveredCandidate(candidato.nombre)}
+                    onMouseLeave={() => setHoveredCandidate(null)}
+                  >
+                    <div className={`text-center transition-all ${
+                      hoveredCandidate === candidato.nombre 
+                        ? 'scale-110' 
+                        : hoveredCandidate 
+                          ? 'scale-90 opacity-50' 
+                          : 'scale-100'
+                    }`}>
+                      
+                      {/* Nombre */}
+                      <div 
+                        className="text-white font-bold text-xs md:text-sm whitespace-nowrap px-3 py-1.5 rounded-lg"
+                        style={{ 
+                          backgroundColor: candidato.color,
+                          border: hoveredCandidate === candidato.nombre ? '2px solid white' : 'none'
+                        }}
+                      >
+                        {candidato.nombre}
+                      </div>
+                      
+                      {/* Puntaje */}
+                      <div 
+                        className="text-2xl md:text-3xl font-bold mt-1"
+                        style={{ color: candidato.color }}
+                      >
+                        {candidato.puntaje}
+                      </div>
+
+                      {/* Info adicional al hover */}
+                      {hoveredCandidate === candidato.nombre && (
+                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 bg-black/90 text-white px-3 py-2 rounded-lg text-xs whitespace-nowrap border-2"
+                             style={{ borderColor: candidato.color }}>
+                          <div className="font-bold mb-1">{candidato.perfil}</div>
+                          <div className="text-xs space-y-0.5">
+                            <div>🏢 Empresas: {candidato.datos.Empresas}</div>
+                            <div>📦 Productos: {candidato.datos.Productos}</div>
+                            <div>💰 Patrimonio: {candidato.datos.Patrimonio}</div>
+                            <div>📊 Act.Fin: {candidato.datos['Act.Fin']}</div>
+                            <div>💎 Capital: {candidato.datos.Capital}</div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Ranking compacto */}
+        <div className="mt-6 bg-white/10 backdrop-blur-md rounded-xl p-6 border border-white/20">
+          <h3 className="text-2xl font-bold text-white mb-4 text-center">🏆 Ranking Empresarial</h3>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            {candidatos.map((c, i) => (
+              <div 
+                key={c.nombre}
+                className="bg-white/5 rounded-lg p-3 border-2 hover:bg-white/10 transition-all cursor-pointer"
+                style={{ borderColor: c.color }}
+                onMouseEnter={() => setHoveredCandidate(c.nombre)}
+                onMouseLeave={() => setHoveredCandidate(null)}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xl">
+                      {i === 0 && '🥇'}
+                      {i === 1 && '🥈'}
+                      {i === 2 && '🥉'}
+                      {i > 2 && `${i + 1}º`}
+                    </span>
+                    <div>
+                      <div className="text-white font-semibold text-sm">{c.nombre}</div>
+                      <div className="text-gray-300 text-xs">{c.perfil}</div>
+                    </div>
+                  </div>
+                  <div className="text-2xl font-bold" style={{ color: c.color }}>
+                    {c.puntaje}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="mt-6 text-center text-white/60 text-sm">
+          <p className="mb-1">📊 Evaluación: Creación de empleo y empresas (35%) + Creación de nuevos negocios e innovación (35%) + Riqueza por generación de capital (30%)</p>
+          <p className="text-xs">Fuente: Información pública verificable • <span className="text-blue-400">360radio.com.co</span></p>
+        </div>
+
+      </div>
+    </div>
+  );
+};
+
+export default CandidatosEvaluacion;
